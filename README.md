@@ -2,9 +2,9 @@
 
 ## Pay an API for one call, from Python, in 20 lines
 
-I run a small set of pay-per-call data endpoints for AI agents at `api.fairtoll.dev`. Each call costs between a tenth of a cent and four tenths of a cent, paid in USDC on Base through the x402 protocol. No account, no API key, no subscription: the request carries the payment.
+fairtoll is a small set of pay-per-call data endpoints for AI agents at `api.fairtoll.dev`. Each call costs between a tenth of a cent and four tenths of a cent, paid in USDC on Base through the x402 protocol. No account, no API key, no subscription: the request carries the payment.
 
-This README shows the whole buyer side. It is also an invitation: the endpoints exist for a research project on how to price per-call API access, and every real buyer makes the data better.
+This README shows the whole buyer side. It is also an invitation: the endpoints exist for an academic research project on how to price per-call API access, and every real buyer makes the data better.
 
 ### What is for sale
 
@@ -59,15 +59,15 @@ If you would rather not write code: the endpoints are listed in the Coinbase x40
 
 ### Why the price moves
 
-Each request is quoted one of three prices at random: $0.001, $0.002 or $0.004. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment. I study how sellers should price per-call access to AI and data services when the buyers are software agents, and a live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price. Aggregate results will be published; no individual requests or payer addresses will be.
+Each request is quoted one of three prices at random: $0.001, $0.002 or $0.004. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment, run as academic research on how sellers should price per-call access to AI and data services when the buyers are software agents. A live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price. Aggregate results will be published; no individual requests or payer addresses will be.
 
-Paper on the method this feeds: [arxiv.org/abs/2604.01416](https://arxiv.org/abs/2604.01416). Code for the server, including the pricing hook, is at https://github.com/soheil23/fairtoll.
+Background on the pricing method: [arxiv.org/abs/2604.01416](https://arxiv.org/abs/2604.01416). Server code, including the pricing hook, is in this repo.
 
 ### Notes for sellers
 
-If you want to do the same thing with your own API, the server side is a FastAPI app with the `x402` Python package, a Coinbase Developer Platform key for settlement, and one paid call to get into the Bazaar. The repo README walks through it, including the one bug that cost me a day (an IP allowlist that silently rejected IPv6).
+If you want to do the same thing with your own API, the server side is a FastAPI app with the `x402` Python package, a Coinbase Developer Platform key for settlement, and one paid call to get into the Bazaar. The repo README walks through it, including the one bug that cost a day (an IP allowlist that silently rejected IPv6).
 
-Soheil Ghili, Yale School of Management. Questions and bugs: https://github.com/soheil23/fairtoll/issues.
+Questions and bugs: [GitHub issues](https://github.com/soheil23/fairtoll/issues).
 
 ---
 
