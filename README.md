@@ -4,7 +4,7 @@
 
 I run a small set of pay-per-call data endpoints for AI agents at `api.fairtoll.dev`. Each call costs between a tenth of a cent and four tenths of a cent, paid in USDC on Base through the x402 protocol. No account, no API key, no subscription: the request carries the payment.
 
-This post shows the whole buyer side. It is also an invitation: the endpoints exist for a research project on how to price per-call API access, and every real buyer makes the data better.
+This README shows the whole buyer side. It is also an invitation: the endpoints exist for a research project on how to price per-call API access, and every real buyer makes the data better.
 
 ### What is for sale
 
