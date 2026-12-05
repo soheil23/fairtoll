@@ -61,7 +61,7 @@ If you would rather not write code: the endpoints are listed in the Coinbase x40
 
 Each request is quoted one of three prices at random: $0.001, $0.002 or $0.004. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment, run as academic research on how sellers should price per-call access to AI and data services when the buyers are software agents. A live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price. Aggregate results will be published; no individual requests or payer addresses will be.
 
-Background on the pricing method: [arxiv.org/abs/2604.01416](https://arxiv.org/abs/2604.01416). Server code, including the pricing hook, is in this repo.
+Server code, including the pricing hook, is in this repo.
 
 ### Notes for sellers
 
