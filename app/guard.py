@@ -7,7 +7,8 @@ takes a payment.
 
   FAIRTOLL_SEARCH_UPSTREAM_COST_USD  what one paid search costs us upstream (default 0.001, Serper small pack)
   FAIRTOLL_SEARCH_MONTHLY_CAP_USD    hard ceiling on upstream spend per UTC month (default 50)
-  FAIRTOLL_SEARCH_CLIENT_HOURLY      max paid searches per client per hour (default 300)
+  FAIRTOLL_SEARCH_CLIENT_HOURLY      max paid searches per client per hour (default 100)
+  FAIRTOLL_SEARCH_CLIENT_MONTHLY     max paid searches per client per UTC month (default 5000)
 """
 from __future__ import annotations
 
@@ -22,7 +23,8 @@ from app import log
 GUARDED = {"GET /v1/search"}
 UPSTREAM_COST = float(os.environ.get("FAIRTOLL_SEARCH_UPSTREAM_COST_USD", "0.001"))
 MONTHLY_CAP = float(os.environ.get("FAIRTOLL_SEARCH_MONTHLY_CAP_USD", "50"))
-CLIENT_HOURLY = int(os.environ.get("FAIRTOLL_SEARCH_CLIENT_HOURLY", "300"))
+CLIENT_HOURLY = int(os.environ.get("FAIRTOLL_SEARCH_CLIENT_HOURLY", "100"))
+CLIENT_MONTHLY = int(os.environ.get("FAIRTOLL_SEARCH_CLIENT_MONTHLY", "5000"))
 
 
 def _month_start_ts() -> float:
@@ -48,12 +50,13 @@ def check(endpoint: str, payer: str | None, ip_hash: str | None) -> tuple[int, s
     spent = log.count_paid(endpoint, since_ts=_month_start_ts()) * UPSTREAM_COST
     if spent >= MONTHLY_CAP:
         return 503, "budget_exhausted"
-    since = time.time() - 3600
-    n = log.count_paid(endpoint, since_ts=since, payer=payer) if payer else 0
-    if not payer or n == 0:
-        n = max(n, log.count_paid(endpoint, since_ts=since, ip_hash=ip_hash))
-    if n >= CLIENT_HOURLY:
-        return 429, "client_rate_limit"
+    for since, limit, reason in ((time.time() - 3600, CLIENT_HOURLY, "client_rate_limit"),
+                                 (_month_start_ts(), CLIENT_MONTHLY, "client_monthly_limit")):
+        n = log.count_paid(endpoint, since_ts=since, payer=payer) if payer else 0
+        if not payer or n == 0:
+            n = max(n, log.count_paid(endpoint, since_ts=since, ip_hash=ip_hash))
+        if n >= limit:
+            return 429, reason
     return None
 
 
@@ -65,4 +68,5 @@ def status(endpoint: str = "GET /v1/search") -> dict:
         "upstream_spend_usd": round(paid * UPSTREAM_COST, 3),
         "monthly_cap_usd": MONTHLY_CAP,
         "client_hourly_limit": CLIENT_HOURLY,
+        "client_monthly_limit": CLIENT_MONTHLY,
     }
