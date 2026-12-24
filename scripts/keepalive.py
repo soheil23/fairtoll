@@ -51,29 +51,42 @@ async def cheapest_quote(s: httpx.AsyncClient, http: x402HTTPClient, url: str, p
 
 
 async def mcp_paid_call(base: str, client: x402Client, dry_run: bool) -> tuple[str, int | None, str]:
-    """Exercise the hosted MCP server at /mcp: quote web_search, pay if the cheapest arm comes up."""
+    """Exercise the hosted MCP server at /mcp: quote web_search, pay if the cheapest arm comes up.
+
+    Implements the x402 MCP flow by hand (unpaid call -> PaymentRequired in the tool
+    result -> retry with _meta["x402/payment"]) because x402 2.29's Python MCP
+    client wrapper is incompatible with MCP SDK 2.x timeouts.
+    """
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
-    from x402.mcp.client import x402MCPSession
+    from x402.mcp.utils import parse_payment_required
 
     async with streamable_http_client(base.rstrip("/") + "/mcp") as (r, w, *_):
         async with ClientSession(r, w) as s:
             await s.initialize()
-            amt = None
+            amt, sc, q = None, {}, ""
             for i in range(MAX_TRIES):
                 q = f"fairtoll keepalive {int(time.time())}-{i}"
                 res = await s.call_tool("web_search", {"query": q, "count": 3})
                 sc = res.structured_content or {}
                 acc = (sc.get("accepts") or [{}])[0]
-                amt = int(acc.get("amount", 0)) if acc.get("amount") else None
+                amt = int(acc["amount"]) if acc.get("amount") else None
                 if amt is not None and amt <= TARGET_ATOMIC:
                     break
-            if dry_run or amt is None:
-                return ("/mcp web_search", amt, "dry-run" if dry_run else "error: no quote")
-            paid = x402MCPSession(s, client, auto_payment=True)
-            out = await paid.call_tool("web_search", {"query": q, "count": 3})
-            ok = getattr(out, "payment_made", False) and not getattr(getattr(out, "result", out), "is_error", False)
-            return ("/mcp web_search", amt, "http 200" if ok else f"error: {str(out)[:120]}")
+            if amt is None:
+                return ("/mcp web_search", None, "error: no quote in tool result")
+            if dry_run:
+                return ("/mcp web_search", amt, "dry-run")
+            pr = parse_payment_required(sc)
+            payload = await client.create_payment_payload(pr)
+            payload_dict = payload.model_dump(by_alias=True, exclude_none=True) if hasattr(payload, "model_dump") else payload
+            out = await s.call_tool("web_search", {"query": q, "count": 3},
+                                    meta={"x402/payment": payload_dict})
+            receipt = (out.meta or {}).get("x402/payment-response") if out.meta else None
+            if not out.is_error and receipt and receipt.get("success"):
+                return ("/mcp web_search", amt, f"http 200 tx={str(receipt.get('transaction'))[:14]}")
+            err = (out.structured_content or {}).get("error") if out.structured_content else None
+            return ("/mcp web_search", amt, f"error: {err or (out.content[0].text[:120] if out.content else 'unknown')}")
 
 
 async def main(base: str, keyfile: str, dry_run: bool):
