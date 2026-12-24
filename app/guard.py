@@ -5,8 +5,8 @@ nothing; these guards bound the *paid* volume on routes where we pay retail
 upstream. Both checks run before a price is quoted, so a refused request never
 takes a payment.
 
-  FAIRTOLL_SEARCH_UPSTREAM_COST_USD  what one paid search costs us upstream (default 0.005)
-  FAIRTOLL_SEARCH_MONTHLY_CAP_USD    hard ceiling on upstream spend per UTC month (default 100)
+  FAIRTOLL_SEARCH_UPSTREAM_COST_USD  what one paid search costs us upstream (default 0.001, Serper small pack)
+  FAIRTOLL_SEARCH_MONTHLY_CAP_USD    hard ceiling on upstream spend per UTC month (default 50)
   FAIRTOLL_SEARCH_CLIENT_HOURLY      max paid searches per client per hour (default 300)
 """
 from __future__ import annotations
@@ -20,8 +20,8 @@ from datetime import datetime, timezone
 from app import log
 
 GUARDED = {"GET /v1/search"}
-UPSTREAM_COST = float(os.environ.get("FAIRTOLL_SEARCH_UPSTREAM_COST_USD", "0.005"))
-MONTHLY_CAP = float(os.environ.get("FAIRTOLL_SEARCH_MONTHLY_CAP_USD", "100"))
+UPSTREAM_COST = float(os.environ.get("FAIRTOLL_SEARCH_UPSTREAM_COST_USD", "0.001"))
+MONTHLY_CAP = float(os.environ.get("FAIRTOLL_SEARCH_MONTHLY_CAP_USD", "50"))
 CLIENT_HOURLY = int(os.environ.get("FAIRTOLL_SEARCH_CLIENT_HOURLY", "300"))
 
 

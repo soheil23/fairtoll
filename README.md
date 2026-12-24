@@ -13,7 +13,7 @@ This README shows the whole buyer side. It is also an invitation: the endpoints 
 | `GET /v1/weather?lat=&lon=` | current conditions and a 24-hour hourly forecast | Open-Meteo |
 | `GET /v1/wiki?title=&lang=` | plain-text summary of a Wikipedia article | Wikipedia |
 | `GET /v1/arxiv?q=&max_results=` | arXiv search: title, authors, abstract, link | arXiv |
-| `GET /v1/search?q=&count=` | web search: title, url, snippet (when enabled) | Brave Search |
+| `GET /v1/search?q=&count=` | web search: title, url, snippet | Google results via Serper |
 
 Yes, all three sources are free. You are paying for a one-call, schema-described, agent-ready version, and for the chance to see x402 work end to end for less than a cent.
 
@@ -62,7 +62,7 @@ If you would rather not write code: the endpoints are listed in the Coinbase x40
 
 Each request is quoted a price drawn at random from a small grid for that endpoint: $0.001, $0.01, $0.05, $0.10 or $0.25 for the public-data endpoints, and $0.001, $0.003, $0.01 or $0.03 for search. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment, run as academic research on how sellers should price per-call access to AI and data services when the buyers are software agents. A live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price, including prices high enough that some buyers decline. Aggregate results will be published; no individual requests or payer addresses will be.
 
-Search is resold from a paid index. The research question is how a seller should price when it reasons from a wholesaler's cost, so the policy prices search as if each call cost a tenth of a cent, below what this deployment pays. The paid volume on search is capped per month and per client; past the cap the endpoint answers 503 or 429 before quoting a price, so no payment is taken. The current month's usage is public at `/status/search`.
+Search is resold from a paid index. The research question is how a seller should price when it reasons from a wholesaler's cost, so the policy prices search as if each call cost three hundredths of a cent, the bulk rate, below what this deployment pays. The paid volume on search is capped per month and per client; past the cap the endpoint answers 503 or 429 before quoting a price, so no payment is taken. The current month's usage is public at `/status/search`.
 
 Server code, including the pricing hook, is in this repo.
 
@@ -93,7 +93,7 @@ Venv: `~/.venvs/fairtoll` (kept out of Dropbox).
 - `GET /v1/weather?lat&lon` (Open-Meteo)
 - `GET /v1/wiki?title&lang` (Wikipedia)
 - `GET /v1/arxiv?q&max_results` (arXiv)
-- `GET /v1/search?q&count` (Brave; only with BRAVE_API_KEY)
+- `GET /v1/search?q&count` (Serper with SERPER_API_KEY, or Brave with BRAVE_API_KEY)
 
 ### Pay as a client
 ```

@@ -19,13 +19,13 @@ import random
 from dataclasses import dataclass
 
 # Assumed wholesale marginal cost per call, USD. Free public sources: 0.
-# Search: Brave retail is about $3-5 per 1,000; a wholesaler would pay well
-# under that. The policy prices as if cost were $0.001.
+# Search: retail is $1 per 1,000 (Serper small pack) to $5 per 1,000 (Brave);
+# Serper's largest pack is $0.30 per 1,000, so the policy assumes $0.0003.
 ASSUMED_MC_USD: dict[str, float] = {
     "GET /v1/weather": 0.0,
     "GET /v1/wiki": 0.0,
     "GET /v1/arxiv": 0.0,
-    "GET /v1/search": 0.001,
+    "GET /v1/search": 0.0003,
 }
 
 # Randomized price grid per endpoint (USD, equal weights). CDP facilitator

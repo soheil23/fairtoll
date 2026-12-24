@@ -75,21 +75,37 @@ async def arxiv(q: str = Query(..., min_length=1, max_length=300), max_results: 
 
 
 @router.get("/search")
-async def search(q: str = Query(..., min_length=1, max_length=400), count: int = Query(5, ge=1, le=20)):
-    """Web search (Brave Search API). Enabled only when BRAVE_API_KEY is set."""
-    key = os.environ.get("BRAVE_API_KEY")
-    if not key:
-        raise HTTPException(503, "search not enabled on this deployment")
-    r = await _client.get(
-        "https://api.search.brave.com/res/v1/web/search",
-        params={"q": q, "count": count},
-        headers={"X-Subscription-Token": key, "Accept": "application/json"},
-    )
-    if r.status_code != 200:
-        raise HTTPException(502, "upstream error")
-    web = (r.json().get("web") or {}).get("results") or []
-    return {
-        "query": q,
-        "results": [{"title": w.get("title"), "url": w.get("url"), "snippet": w.get("description")} for w in web],
-        "source": "brave.com",
-    }
+async def search(q: str = Query(..., min_length=1, max_length=400), count: int = Query(5, ge=1, le=10)):
+    """Web search. Upstream: Serper (Google results) when SERPER_API_KEY is set,
+    else Brave Search when BRAVE_API_KEY is set. Called only after payment settles."""
+    serper = os.environ.get("SERPER_API_KEY")
+    brave = os.environ.get("BRAVE_API_KEY")
+    if serper:
+        r = await _client.post(
+            "https://google.serper.dev/search",
+            json={"q": q, "num": count},
+            headers={"X-API-KEY": serper, "Content-Type": "application/json"},
+        )
+        if r.status_code != 200:
+            raise HTTPException(502, "upstream error")
+        organic = r.json().get("organic") or []
+        return {
+            "query": q,
+            "results": [{"title": w.get("title"), "url": w.get("link"), "snippet": w.get("snippet")} for w in organic[:count]],
+            "source": "google.com via serper.dev",
+        }
+    if brave:
+        r = await _client.get(
+            "https://api.search.brave.com/res/v1/web/search",
+            params={"q": q, "count": count},
+            headers={"X-Subscription-Token": brave, "Accept": "application/json"},
+        )
+        if r.status_code != 200:
+            raise HTTPException(502, "upstream error")
+        web = (r.json().get("web") or {}).get("results") or []
+        return {
+            "query": q,
+            "results": [{"title": w.get("title"), "url": w.get("url"), "snippet": w.get("description")} for w in web],
+            "source": "brave.com",
+        }
+    raise HTTPException(503, "search not enabled on this deployment")

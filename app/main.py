@@ -115,10 +115,10 @@ ROUTES = {
         ["arxiv", "papers", "research", "public-data"],
     ),
 }
-if os.environ.get("BRAVE_API_KEY"):
+if os.environ.get("SERPER_API_KEY") or os.environ.get("BRAVE_API_KEY"):
     ROUTES["GET /v1/search"] = _route(
         "/v1/search",
-        "Web search (Brave index): title, url, snippet for a query. Priced per request.",
+        "Web search: title, url, snippet for a query (Google results). Priced per request.",
         {"q": "x402 payments", "count": 5},
         {"properties": {"q": {"type": "string"}, "count": {"type": "integer"}}, "required": ["q"]},
         {"query": "x402 payments", "results": [{"title": "...", "url": "https://...", "snippet": "..."}]},
