@@ -177,7 +177,8 @@ def _new_wallet() -> None:
     acct = Account.create()
     print("New wallet for fairtoll-mcp. Keep the key private; fund the address with USDC on Base mainnet.")
     print(f"  address: {acct.address}")
-    print(f"  FAIRTOLL_WALLET_KEY={acct.key.hex()}")
+    k = acct.key.hex()
+    print(f"  FAIRTOLL_WALLET_KEY={k if k.startswith('0x') else '0x' + k}")
 
 
 def main() -> None:
