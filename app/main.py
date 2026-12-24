@@ -292,3 +292,34 @@ async def fairtoll_middleware(request: Request, call_next):
     else:
         log.update(request.state.log_id, **fields)
     return response
+
+
+# ---------------------------------------------------------------- hosted MCP at /mcp
+# Same four endpoints as MCP tools, each tool call paid over x402 inside the MCP message
+# (see app/mcp_hosted.py). Stateless streamable HTTP, JSON responses, no session needed.
+from contextlib import asynccontextmanager  # noqa: E402
+
+from mcp.server.transport_security import TransportSecuritySettings  # noqa: E402
+
+from app import mcp_hosted  # noqa: E402
+
+mcp_hosted.configure(server, PAY_TO, NETWORK)
+_mcp_asgi = mcp_hosted.mcp.streamable_http_app(
+    streamable_http_path="/",
+    stateless_http=True,
+    json_response=True,
+    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
+)
+app.mount("/mcp", _mcp_asgi)
+
+_prev_lifespan = app.router.lifespan_context
+
+
+@asynccontextmanager
+async def _lifespan_with_mcp(app_):
+    async with _prev_lifespan(app_) as state:
+        async with mcp_hosted.mcp.session_manager.run():
+            yield state
+
+
+app.router.lifespan_context = _lifespan_with_mcp

@@ -56,7 +56,7 @@ asyncio.run(main("https://api.fairtoll.dev/v1/weather?lat=41.31&lon=-72.92", sys
 
 Run it with your private key as the argument. The first response is the 402, the second is the forecast, and the `payment-response` header on the second response carries the settlement transaction hash you can look up on Basescan.
 
-If you would rather not write code: add the [fairtoll MCP server](mcp/README.md) to Claude, Cursor or Codex with one config line and the agent buys these endpoints itself from a wallet you fund, declining any quote above the price limit you set. The endpoints are also listed in the Coinbase x402 Bazaar, so any agent that browses it can find and pay them without you doing anything.
+If you would rather not write code: add the [fairtoll MCP server](mcp/README.md) to Claude, Cursor or Codex with one config line and the agent buys these endpoints itself from a wallet you fund, declining any quote above the price limit you set. Agents that already speak x402 over MCP need no install at all: the same tools are hosted at `https://api.fairtoll.dev/mcp` (streamable HTTP, stateless), with the payment carried inside the tool call per the x402 MCP transport spec; an unpaid call returns the price, the paid retry returns the data. The endpoints are also listed in the Coinbase x402 Bazaar, so any agent that browses it can find and pay them without you doing anything.
 
 ### Why the price moves
 
@@ -111,6 +111,9 @@ python scripts/pay_test.py "http://localhost:8402/v1/wiki?title=Yale_University"
    Want `valid: true`, `simulation.outcome: "accepted"`.
 4. Add `icon_url` (PNG, public) to routes; keep descriptions < 500 chars, descriptive not instructive.
 5. Then: Circle Agent Marketplace submission, MPPScan + mpp.dev PR, MCP server, ClawHub skill.
+
+### Hosted MCP
+`/mcp` serves the same four tools over streamable HTTP with x402 inside each tool call (`app/mcp_hosted.py`; spec: coinbase/x402 `specs/transports-v2/mcp.md`). Clients: `@x402/mcp` (TypeScript), `x402.mcp` (Python, `x402MCPSession`), Cloudflare agents. A free `price_grid` tool shows the grids and the assumed marginal cost. Calls are logged with path `/mcp`.
 
 ### Log schema
 `data/fairtoll.sqlite`, table `requests`: one row per request to a priced route.

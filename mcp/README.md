@@ -43,3 +43,7 @@ prints an address and a key. Put the key in `FAIRTOLL_WALLET_KEY` and send a lit
 | `wallet_status()` | address to fund, USDC balance, default max price |
 
 Every result carries `price_usd` and the settlement `tx`. If a quote is above `max_price_usd` (default `FAIRTOLL_MAX_PRICE_USD`, 0.05), the tool returns `status: declined` with the quote instead of paying; the agent can retry with a higher limit or ask for a new quote. Prices are drawn at random per request from a small grid between $0.001 and $0.25; that is the pricing experiment the endpoints exist for, and declined quotes are as informative as paid ones.
+
+## Hosted alternative
+
+If your agent framework already speaks x402 over MCP (for example `@x402/mcp` or Python's `x402.mcp`), skip the install: connect to `https://api.fairtoll.dev/mcp` over streamable HTTP. The same tools are there, and the payment travels inside the tool call.

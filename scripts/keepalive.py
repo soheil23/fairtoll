@@ -50,12 +50,42 @@ async def cheapest_quote(s: httpx.AsyncClient, http: x402HTTPClient, url: str, p
     return best
 
 
+async def mcp_paid_call(base: str, client: x402Client, dry_run: bool) -> tuple[str, int | None, str]:
+    """Exercise the hosted MCP server at /mcp: quote web_search, pay if the cheapest arm comes up."""
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+    from x402.mcp.client import x402MCPSession
+
+    async with streamable_http_client(base.rstrip("/") + "/mcp") as (r, w, *_):
+        async with ClientSession(r, w) as s:
+            await s.initialize()
+            amt = None
+            for i in range(MAX_TRIES):
+                q = f"fairtoll keepalive {int(time.time())}-{i}"
+                res = await s.call_tool("web_search", {"query": q, "count": 3})
+                sc = res.structured_content or {}
+                acc = (sc.get("accepts") or [{}])[0]
+                amt = int(acc.get("amount", 0)) if acc.get("amount") else None
+                if amt is not None and amt <= TARGET_ATOMIC:
+                    break
+            if dry_run or amt is None:
+                return ("/mcp web_search", amt, "dry-run" if dry_run else "error: no quote")
+            paid = x402MCPSession(s, client, auto_payment=True)
+            out = await paid.call_tool("web_search", {"query": q, "count": 3})
+            ok = getattr(out, "payment_made", False) and not getattr(getattr(out, "result", out), "is_error", False)
+            return ("/mcp web_search", amt, "http 200" if ok else f"error: {str(out)[:120]}")
+
+
 async def main(base: str, keyfile: str, dry_run: bool):
     key = open(keyfile).read().strip()
     client = x402Client()
     client.register("eip155:*", ExactEvmScheme(signer=EthAccountSigner(Account.from_key(key))))
     http = x402HTTPClient(client)
     results = []
+    try:
+        results.append(await mcp_paid_call(base, client, dry_run))
+    except Exception as e:
+        results.append(("/mcp web_search", None, f"error: {e}"))
     async with httpx.AsyncClient(timeout=60) as s:
         for path, params in ENDPOINTS.items():
             try:
@@ -71,7 +101,7 @@ async def main(base: str, keyfile: str, dry_run: bool):
     total = sum(a for _, a, st in results if a and st.startswith("http 200")) / 1e6
     for path, amt, st in results:
         print(f"{path:14s} amount={amt} {st}")
-    print(f"keepalive done: paid ${total:.3f} across {sum(1 for _,_,st in results if st.startswith('http 200'))} endpoints")
+    print(f"keepalive done: paid ${total:.3f} across {sum(1 for _,_,st in results if st.startswith('http 200'))} calls")
 
 
 if __name__ == "__main__":
