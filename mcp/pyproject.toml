@@ -1,0 +1,23 @@
+[project]
+name = "fairtoll-mcp"
+version = "0.1.0"
+description = "MCP server that buys fairtoll pay-per-call endpoints (web search, weather, Wikipedia, arXiv) over x402 from a wallet you fund."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "mcp>=2.0,<3",
+    "x402[httpx,evm]>=2.20",
+    "eth-account>=0.13",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+fairtoll-mcp = "fairtoll_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["fairtoll_mcp"]

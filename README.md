@@ -56,7 +56,7 @@ asyncio.run(main("https://api.fairtoll.dev/v1/weather?lat=41.31&lon=-72.92", sys
 
 Run it with your private key as the argument. The first response is the 402, the second is the forecast, and the `payment-response` header on the second response carries the settlement transaction hash you can look up on Basescan.
 
-If you would rather not write code: the endpoints are listed in the Coinbase x402 Bazaar, so any agent that browses it, including Coinbase's Agentic Wallet tools, can find and pay them without you doing anything.
+If you would rather not write code: add the [fairtoll MCP server](mcp/README.md) to Claude, Cursor or Codex with one config line and the agent buys these endpoints itself from a wallet you fund, declining any quote above the price limit you set. The endpoints are also listed in the Coinbase x402 Bazaar, so any agent that browses it can find and pay them without you doing anything.
 
 ### Why the price moves
 
