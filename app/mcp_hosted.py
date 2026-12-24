@@ -53,11 +53,22 @@ def configure(resource_server, pay_to: str, network: str) -> None:
 
 
 def _meta_dict(ctx: Context) -> dict[str, Any]:
+    """Request _meta as a plain dict. MCP SDK 2.x gives a TypedDict (a dict);
+    1.x gave a pydantic model with extra keys in model_extra."""
     try:
         m = ctx.request_context.meta
-        return dict(m.model_extra or {}) if m is not None else {}
     except Exception:
         return {}
+    if m is None:
+        return {}
+    if isinstance(m, dict):
+        return dict(m)
+    extra = getattr(m, "model_extra", None) or {}
+    try:
+        base = m.model_dump(by_alias=True, exclude_none=True)
+    except Exception:
+        base = {}
+    return {**base, **extra}
 
 
 def _client_ip(ctx: Context) -> str | None:
