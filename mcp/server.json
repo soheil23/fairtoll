@@ -1,0 +1,42 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.soheil23/fairtoll",
+  "description": "Pay-per-call web search, weather, Wikipedia and arXiv for agents, paid in USDC on Base over x402; the agent sets a per-call price limit.",
+  "repository": {
+    "url": "https://github.com/soheil23/fairtoll",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://api.fairtoll.dev",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "fairtoll-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "FAIRTOLL_WALLET_KEY",
+          "description": "Hex private key of a wallet holding USDC on Base mainnet (run `fairtoll-mcp --new-wallet`).",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "FAIRTOLL_MAX_PRICE_USD",
+          "description": "Default ceiling per call in USD; quotes above it are declined.",
+          "isRequired": false,
+          "default": "0.05"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.fairtoll.dev/mcp"
+    }
+  ]
+}

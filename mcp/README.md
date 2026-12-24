@@ -1,5 +1,7 @@
 # fairtoll-mcp
 
+<!-- mcp-name: io.github.soheil23/fairtoll -->
+
 An MCP server that lets an agent buy fairtoll's pay-per-call endpoints (web search, weather, Wikipedia, arXiv) with USDC on Base over x402. No account, no API key: the agent pays per call from a wallet you fund.
 
 ## Install (Claude Desktop, Claude Code, Cursor, Codex, any MCP client)
@@ -47,3 +49,7 @@ Every result carries `price_usd` and the settlement `tx`. If a quote is above `m
 ## Hosted alternative
 
 If your agent framework already speaks x402 over MCP (for example `@x402/mcp` or Python's `x402.mcp`), skip the install: connect to `https://api.fairtoll.dev/mcp` over streamable HTTP. The same tools are there, and the payment travels inside the tool call.
+
+## Publishing (maintainer notes)
+
+Official MCP registry: the package must exist on PyPI first (`uv build && uv publish` from `mcp/` with a PyPI token), then `mcp-publisher login github && mcp-publisher publish` with `server.json`. Smithery and PulseMCP ingest from the registry; Glama indexes the GitHub repo. The `mcp-name` marker at the top of this file is the registry's ownership check.
