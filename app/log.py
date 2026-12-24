@@ -107,3 +107,17 @@ def dumps(obj: Any) -> str:
 
 def now() -> float:
     return time.time()
+
+
+def count_paid(endpoint: str, since_ts: float, payer: str | None = None, ip_hash: str | None = None) -> int:
+    """Settled calls on an endpoint since a timestamp, optionally for one payer or client."""
+    sql = "SELECT COUNT(*) FROM requests WHERE endpoint=? AND outcome='paid' AND ts>=?"
+    args: list[Any] = [endpoint, since_ts]
+    if payer:
+        sql += " AND lower(payer)=lower(?)"
+        args.append(payer)
+    if ip_hash:
+        sql += " AND ip_hash=?"
+        args.append(ip_hash)
+    with _lock:
+        return int(_db.execute(sql, args).fetchone()[0])

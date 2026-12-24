@@ -2,7 +2,7 @@
 
 ## Pay an API for one call, from Python, in 20 lines
 
-fairtoll is a small set of pay-per-call data endpoints for AI agents at `api.fairtoll.dev`. Each call costs between a tenth of a cent and four tenths of a cent, paid in USDC on Base through the x402 protocol. No account, no API key, no subscription: the request carries the payment.
+fairtoll is a small set of pay-per-call data endpoints for AI agents at `api.fairtoll.dev`. Each call costs between a tenth of a cent and a quarter, depending on the endpoint and the draw, paid in USDC on Base through the x402 protocol. No account, no API key, no subscription: the request carries the payment.
 
 This README shows the whole buyer side. It is also an invitation: the endpoints exist for an academic research project on how to price per-call API access, and every real buyer makes the data better.
 
@@ -13,6 +13,7 @@ This README shows the whole buyer side. It is also an invitation: the endpoints 
 | `GET /v1/weather?lat=&lon=` | current conditions and a 24-hour hourly forecast | Open-Meteo |
 | `GET /v1/wiki?title=&lang=` | plain-text summary of a Wikipedia article | Wikipedia |
 | `GET /v1/arxiv?q=&max_results=` | arXiv search: title, authors, abstract, link | arXiv |
+| `GET /v1/search?q=&count=` | web search: title, url, snippet (when enabled) | Brave Search |
 
 Yes, all three sources are free. You are paying for a one-call, schema-described, agent-ready version, and for the chance to see x402 work end to end for less than a cent.
 
@@ -59,7 +60,9 @@ If you would rather not write code: the endpoints are listed in the Coinbase x40
 
 ### Why the price moves
 
-Each request is quoted one of three prices at random: $0.001, $0.002 or $0.004. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment, run as academic research on how sellers should price per-call access to AI and data services when the buyers are software agents. A live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price. Aggregate results will be published; no individual requests or payer addresses will be.
+Each request is quoted a price drawn at random from a small grid for that endpoint: $0.001, $0.01, $0.05, $0.10 or $0.25 for the public-data endpoints, and $0.001, $0.003, $0.01 or $0.03 for search. If you retry the same request with payment attached, you get the same quote. This is a pricing experiment, run as academic research on how sellers should price per-call access to AI and data services when the buyers are software agents. A live endpoint with randomized prices produces the one thing public datasets lack: observed demand at more than one price, including prices high enough that some buyers decline. Aggregate results will be published; no individual requests or payer addresses will be.
+
+Search is resold from a paid index. The research question is how a seller should price when it reasons from a wholesaler's cost, so the policy prices search as if each call cost a tenth of a cent, below what this deployment pays. The paid volume on search is capped per month and per client; past the cap the endpoint answers 503 or 429 before quoting a price, so no payment is taken. The current month's usage is public at `/status/search`.
 
 Server code, including the pricing hook, is in this repo.
 

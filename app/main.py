@@ -24,7 +24,7 @@ from x402.http.middleware.fastapi import payment_middleware  # noqa: E402
 from x402.http.types import PaymentOption, RouteConfig  # noqa: E402
 from x402.mechanisms.evm.exact import ExactEvmServerScheme  # noqa: E402
 
-from app import log, pricing  # noqa: E402
+from app import guard, log, pricing  # noqa: E402
 from app.endpoints.public_data import router  # noqa: E402
 
 NETWORK = os.environ.get("FAIRTOLL_NETWORK", "eip155:84532")
@@ -50,6 +50,12 @@ async def index():
 @app.get("/health")
 async def health():
     return {"ok": True, "ts": time.time()}
+
+
+@app.get("/status/search")
+async def search_status():
+    """Public, aggregate only: how much of this month's search subsidy is used."""
+    return guard.status()
 
 
 # ---------------------------------------------------------------- pricing hook
@@ -112,7 +118,7 @@ ROUTES = {
 if os.environ.get("BRAVE_API_KEY"):
     ROUTES["GET /v1/search"] = _route(
         "/v1/search",
-        "Web search results: title, url, snippet.",
+        "Web search (Brave index): title, url, snippet for a query. Priced per request.",
         {"q": "x402 payments", "count": 5},
         {"properties": {"q": {"type": "string"}, "count": {"type": "integer"}}, "required": ["q"]},
         {"query": "x402 payments", "results": [{"title": "...", "url": "https://...", "snippet": "..."}]},
@@ -214,6 +220,32 @@ async def fairtoll_middleware(request: Request, call_next):
     t0 = time.perf_counter()
     query = dict(request.query_params)
     iph = log.ip_hash(request.client.host if request.client else None)
+    # Spend / abuse guards on subsidized routes: decided before any price is quoted,
+    # so a refused request never carries a settled payment.
+    pay_header = request.headers.get("payment-signature") or request.headers.get("x-payment")
+    refused = guard.check(endpoint, guard.payer_from_header(pay_header), iph)
+    if refused is not None:
+        status_code, reason = refused
+        log.insert(
+            {
+                "id": log.new_id(),
+                "ts": log.now(),
+                "endpoint": endpoint,
+                "path": request.url.path,
+                "query": log.dumps(query),
+                "outcome": f"refused_{reason}",
+                "status": status_code,
+                "user_agent": request.headers.get("user-agent"),
+                "ip_hash": iph,
+                "had_payment_header": int(bool(pay_header)),
+                "latency_ms": (time.perf_counter() - t0) * 1000,
+            }
+        )
+        return JSONResponse(
+            status_code=status_code,
+            content={"error": reason, "detail": "paid volume limit reached on this endpoint; try again later"},
+            headers={"Retry-After": "3600"},
+        )
     # One price per (endpoint, query, client, 10-minute window): the agent's paid
     # retry of the same request gets the same quote it was shown.
     quote_key = hashlib.sha256(
