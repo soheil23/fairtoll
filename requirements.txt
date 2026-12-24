@@ -5,3 +5,4 @@ python-dotenv
 eth-account
 x402[fastapi,httpx,evm,extensions]==2.29.0
 cdp-sdk
+mcp>=2,<3
