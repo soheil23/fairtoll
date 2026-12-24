@@ -1,0 +1,10 @@
+[Unit]
+Description=Run fairtoll keep-alive on the 1st and 16th of each month
+
+[Timer]
+OnCalendar=*-*-01,16 04:30:00 UTC
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

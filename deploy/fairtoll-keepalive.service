@@ -1,0 +1,11 @@
+[Unit]
+Description=fairtoll Bazaar keep-alive: one $0.001 payment per listed endpoint
+After=network-online.target fairtoll.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fairtoll
+Group=fairtoll
+WorkingDirectory=/opt/fairtoll/app
+ExecStart=/opt/fairtoll/venv/bin/python scripts/keepalive.py https://api.fairtoll.dev /opt/fairtoll/data/buyer_mainnet.key
